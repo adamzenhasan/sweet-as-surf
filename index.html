@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sweet As Surf</title>
+<meta name="claude:search" content="An interactive weekend surf forecast for beaches around Auckland, with a Beginner and Intermediate switch that changes the verdict, top picks and go or no-go calls. A colour-coded when-to-go grid shows the best morning and afternoon slots for each beach, and a filterable lineup lists each beach's best time and expands for details. Teal ocean styling with emoji and cheeky one-liners, like a surf report crossed with a club newsletter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: dry, cheeky Kiwi surf club newsletter, the person's own "Made in The Shed" style.
+   IDEA: a beach noticeboard you flip between Beginner and Intermediate.
+   PICTURE: the when-to-go grid, Sat and Sun morning and arvo slots lit green where it's on.
+   COLOUR and TYPE: deep ocean teal gradient, white cards, green go / amber maybe / red no. Poppins throughout.
+   LAYOUT: header band, level switch, verdict + tiles, picks, when-to-go grid, lineup table, safety strip, footer. */
+:root{color-scheme:light dark;--bg:light-dark(#eef6f8,#08161d);--card:light-dark(#fff,#10242d);--ink:light-dark(#173543,#e3f1f4);--mute:light-dark(#5b7682,#93b1bb);--line:light-dark(#dcebef,#1d3a45);--teal:light-dark(#0f6e80,#4cc3c0);--deep:#0d4d6b;--tint:light-dark(#e3f3f2,#123a3d);
+--go:light-dark(#dcf3e3,#143d26);--goi:light-dark(#1c7a41,#7ddca0);--amb:light-dark(#fff0c9,#3d3210);--ambi:light-dark(#8a6200,#f2c75c);--no:light-dark(#fde2df,#44191a);--noi:light-dark(#b3261e,#ff9d94);--gr:light-dark(#e9eef1,#1d2c33);--gri:light-dark(#586a74,#a7b9c1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:linear-gradient(120deg,#0d4d6b,#127a8a 55%,#22a9a0);color:#fff;padding:28px 0 64px;position:relative;overflow:hidden}
+header h1{margin:0;font-size:clamp(30px,5vw,44px);line-height:1.05;font-weight:700}
+header p{margin:6px 0 0;opacity:.92}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap}
+header svg{position:absolute;left:0;bottom:-1px;width:100%;height:46px}
+main{margin-top:-40px;position:relative}
+.card{background:var(--card);border-radius:14px;box-shadow:0 2px 10px rgba(13,77,107,.1)}
+.switch{display:flex;padding:5px;gap:5px;max-width:520px}
+.switch button{flex:1;min-height:48px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:600 16px Poppins,sans-serif;cursor:pointer}
+.switch button[aria-pressed=true]{background:var(--deep);color:#fff}
+.switch button:focus-visible,.filters button:focus-visible,tbody tr:focus-visible{outline:3px solid #22a9a0;outline-offset:2px}
+.banner{margin-top:12px;background:var(--amb);color:var(--ambi);border:1.5px dashed currentColor;border-radius:10px;padding:8px 14px;font-size:14px}
+.verdict{display:flex;gap:18px;align-items:center;padding:16px 20px;margin-top:12px;border-left:6px solid #22a9a0}
+.verdict .big{font-size:44px;line-height:1;flex:0 0 56px;width:56px;text-align:center;margin-left:-6px;overflow:visible}
+.verdict h2{margin:0;font-size:clamp(20px,3vw,26px);line-height:1.15;color:var(--teal)}
+.verdict p{margin:4px 0 0}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+.tile{text-align:center;padding:10px 8px}
+.tile span{font-size:22px;display:block}
+.tile b{display:block;font-size:17px;color:var(--teal);line-height:1.25}
+.tile small{color:var(--mute);font-size:13px}
+h3{font-size:22px;margin:28px 0 10px;color:var(--teal)}
+h3 small{font-size:13px;color:var(--mute);font-weight:400;margin-left:6px}
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pick{padding:16px;position:relative}
+.pick .medal{position:absolute;right:12px;top:10px;font-size:30px}
+.pick h4{margin:0 40px 2px 0;font-size:19px;color:var(--teal);line-height:1.2}
+.when{font-size:13px;color:var(--mute);margin-bottom:6px}
+.ln{font-size:15px;margin:3px 0}
+.time{display:inline-block;background:var(--deep);color:#fff;border-radius:999px;padding:3px 12px;font-weight:700;font-size:15px;margin:6px 0 4px}
+.joke{background:var(--tint);border-radius:9px;padding:8px 10px;font-style:italic;font-size:14px;margin-top:10px}
+.wgc{padding:14px 16px}
+.wrow{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr));gap:6px;align-items:center}
+.wrow>:nth-child(4){margin-left:10px}
+.whead{grid-template-columns:minmax(0,1.5fr) minmax(0,2fr) minmax(0,2fr)}
+.whead>:nth-child(3){margin-left:10px}
+.day{font-weight:700;color:var(--teal);border-bottom:3px solid #22a9a0;padding-bottom:2px;text-align:center}
+.wslots{font-size:12px;color:var(--mute);text-align:center;margin:6px 0 4px}
+.wline{padding:5px 0;border-top:1px solid var(--line)}
+.wname b{display:block;font-size:15px;line-height:1.2}.wname small{color:var(--mute);font-size:12px}
+.slot{display:flex;align-items:center;justify-content:center;height:42px;border-radius:10px;font-weight:700;font-size:13px;white-space:nowrap}
+.s-g{background:#1f9d63;color:#fff;box-shadow:0 3px 8px rgba(31,157,99,.35);font-size:14px}
+.s-m{background:var(--amb);color:var(--ambi)}
+.s-x{background:var(--no);color:var(--noi);opacity:.85}
+.s-t,.s-f{background:var(--gr);color:var(--gri);font-weight:500;opacity:.8}
+.more-btn{margin-top:8px;width:100%;min-height:44px;border:1.5px dashed var(--line);border-radius:10px;background:transparent;color:var(--mute);font:600 14px Poppins,sans-serif;cursor:pointer}
+.wleg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.wleg .slot{height:28px;padding:0 12px;font-size:12px;box-shadow:none}.wleg small{color:var(--mute);font-size:13px}
+.empty{padding:14px 4px;color:var(--mute)}
+table.lu{table-layout:fixed}
+.lu th:nth-child(1){width:38%}.lu th:nth-child(3){width:24%}.lu th.chev{width:36px}
+.lu td.bt{font-weight:700;color:var(--teal)}.lu td.bt.none{font-weight:400;color:var(--mute)}
+.lu td.chev{text-align:center;color:var(--mute);font-size:13px}
+.lu tr.row[aria-expanded=true] td.chev{transform:rotate(180deg)}
+.lu .dr{display:block;font-size:12px;color:var(--mute)}
+.mg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;margin-bottom:6px}
+.more p{margin:4px 0}.mcall{display:none}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.filters button{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Poppins,sans-serif;cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--card)}
+table{width:100%;border-collapse:separate;border-spacing:0 5px;font-size:14px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:0 10px}
+td{background:var(--card);padding:10px;vertical-align:middle}
+td:first-child{border-radius:10px 0 0 10px}td:last-child{border-radius:0 10px 10px 0}
+tbody tr.row{cursor:pointer}
+tbody tr.row:hover td{background:var(--tint)}
+.nm{font-weight:700}.rg{font-size:12px;color:var(--mute);margin-left:6px}
+.vibe{font-style:italic;color:var(--mute)}
+.call{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px;white-space:nowrap}
+.go{background:var(--go);color:var(--goi)}.warn{background:var(--amb);color:var(--ambi)}.big2{background:var(--no);color:var(--noi)}.small{background:var(--gr);color:var(--gri)}
+tr.more td{background:var(--tint);font-size:14px;padding:10px 14px;border-radius:10px}
+tr.more[hidden]{display:none}
+.strip{padding:12px 18px;margin-top:22px;border-left:6px solid #e04a3f;font-size:15px}
+.rule{padding:10px 18px;margin-top:10px;font-size:14px}
+footer{text-align:center;font-size:13px;color:var(--mute);padding:22px 0 36px}
+@media(max-width:760px){.picks{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.wgc{padding:12px 10px}.wrow{gap:4px}.wrow>:nth-child(4),.whead>:nth-child(3){margin-left:6px}.wname b{font-size:13px}.slot{font-size:12px;height:38px}.s-g{font-size:12px}.lu,.lu tbody{display:block}.lu thead{display:none}.lu tr.row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 22px;align-items:center;gap:8px;margin-bottom:6px;background:var(--card);border-radius:10px;padding:2px 0}.lu tr.row td{background:transparent;border-radius:0}.lu tr.row td:nth-child(3){display:none}.lu tr.more:not([hidden]){display:block;margin:-4px 0 8px}.lu tr.more td{display:block}.lu tr.row:hover td{background:transparent}.mcall{display:block}.wname small{font-size:11px}.wrow{grid-template-columns:minmax(0,1.25fr) repeat(4,minmax(0,1fr))}.whead{grid-template-columns:minmax(0,1.25fr) minmax(0,2fr) minmax(0,2fr)}.mg{grid-template-columns:minmax(0,1fr)}.verdict{padding:14px}.verdict .big{font-size:34px;flex-basis:44px;width:44px;margin-left:-4px}
+table{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){.lu td.chev{transition:transform .2s}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>🏄 Sweet As Surf</h1>
+    <p>Your weekend surf alert, so you don't drive to Piha for nothing.</p>
+    <div class="chips"><span class="chip">📅 Sat 12 &amp; Sun 13 Dec</span><span class="chip">⏰ Checked Wed 9 Dec</span><span class="chip">📍 14 beaches watched</span></div>
+  </div>
+  <svg viewBox="0 0 800 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26C70 8 130 8 200 26S330 44 400 26 530 8 600 26 730 44 800 22V46H0Z" fill="#fff" opacity=".25"/><path d="M0 32C80 18 140 18 220 32S360 46 440 32 580 18 660 32 760 40 800 30V46H0Z" style="fill:var(--bg)"/></svg>
+</header>
+<main class="wrap">
+  <div class="card switch" role="group" aria-label="Surf level">
+    <button id="lv-b" aria-pressed="true" data-lv="b">🐣 Beginner</button>
+    <button id="lv-i" aria-pressed="false" data-lv="i">🏄 Intermediate</button>
+  </div>
+  <div class="card verdict"><div class="big" id="vEmoji"></div><div><h2 id="vHead"></h2><p id="vText"></p></div></div>
+  <div class="tiles" id="tiles"></div>
+
+  <h3>🏆 Top picks</h3>
+  <div class="picks" id="picks"></div>
+
+  <h3>⏰ When to go <small>best slots for your level</small></h3>
+  <div class="card wgc">
+    <div class="wrow whead"><div></div><div class="day">Saturday</div><div class="day sun">Sunday</div></div>
+    <div class="wrow wslots"><div></div><div>🌅 Morning</div><div>☀️ Arvo</div><div class="gap">🌅 Morning</div><div>☀️ Arvo</div></div>
+    <div id="when"></div>
+    <button class="more-btn" id="moreBtn" aria-expanded="false"></button>
+    <div class="wleg"><span class="slot s-g">✓ Go</span><span class="slot s-m">Maybe</span><span class="slot s-x">Big</span><span class="slot s-t">Tiny</span><small>Morning is roughly sunrise to 11am</small></div>
+  </div>
+
+  <h3>🗺️ The full lineup <small>tap a beach for details</small></h3>
+  <div class="filters" role="group" aria-label="Filter by coast">
+    <button aria-pressed="true" data-c="all">All 14</button><button aria-pressed="false" data-c="west">West</button><button aria-pressed="false" data-c="ne">North east</button><button aria-pressed="false" data-c="shore">Hibiscus &amp; Shore</button>
+  </div>
+  <table class="lu">
+    <thead><tr><th>Beach</th><th>⏰ Best time</th><th>Call</th><th class="chev"></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <div class="card strip" id="safety"></div>
+  <div class="card rule" id="rule"></div>
+</main>
+<footer class="wrap">🛰️ Data: Surf-Forecast.com six-day forecasts, checked Wed 9 Dec. Surfline, Windfinder and MetService wouldn't load, so no second source this time. Sunrise from sunrise-sunset.org, water temp from the Red Beach reading. Drive times are rough, from Mairangi Bay. · Made in The Shed 🛠️</footer>
+
+<script>
+{
+const B=[
+{n:'Forestry',dr:'1 h 10',bt:{b:'Sun 6 to 10am',i:''},t:{b:'ttgm',i:'tttt'},r:'NE',c:'ne',s:'0.4 m, W 20 to 30',u:'0.5 m, light SSE am',d:'Sun best 6 to 10am. 18 s N groundswell, SSE 10 km/h cross-offshore, onshore NE by the arvo. About 1 h 10 drive.',b:['go','✅ Go Sun','The chosen one. Pines and peelers.'],i:['small','🐜 Too small','Lovely, if you like lying on your board.']},
+{n:'Te Arai',dr:'1 h 10',bt:{b:'Sun 6 to 10am',i:''},t:{b:'ttgm',i:'tttt'},r:'NE',c:'ne',s:'0.4 m, W 20 to 30',u:'0.5 m, light S am',d:'Sun best 6 to 10am. 0.5 m, 18 s, S 10 km/h cross-offshore. Glassy by Sunday night. About 1 h 10 drive.',b:['go','✅ Go Sun',"Forestry's neighbour. Same deal."],i:['small','🐜 Too small','Knee high. Leave the shortboard home.']},
+{n:'Mangawhai Heads',dr:'1 h 20',bt:{b:'Sun 6 to 9am',i:''},t:{b:'ttgm',i:'tttt'},r:'NE',c:'ne',s:'0.4 m, WSW 15 to 25',u:'0.5 m, light S am',d:'Sun best 6 to 9am. 0.5 m, 18 s, S 10 km/h, swings ENE cross-onshore after lunch. About 1 h 20 drive.',b:['warn','⏱️ Dawn only','Early bird gets the wave.'],i:['small','🐜 Too small','Great pies. Not great waves.']},
+{n:'Tāwharanui',dr:'1 h',bt:{b:'Sun 6 to 10am',i:''},t:{b:'ttgm',i:'tttt'},r:'NE',c:'ne',s:'0.4 m, WSW 20 to 30',u:'0.5 m, light S am',d:'Sun best 6 to 10am. 0.5 m, 18 s, S 10 km/h cross-offshore, NE 15 onshore in the arvo. About 1 h drive.',b:['go','✅ Go Sun','Closest one. Mornings only.'],i:['small','🐜 Too small','Swim, snorkel, skip the board.']},
+{n:'Pakiri',dr:'1 h 10',bt:{b:'Sun 6 to 10am, maybe',i:''},t:{b:'ttmm',i:'tttt'},r:'NE',c:'ne',s:'0.4 m, W 15 to 30',u:'0.5 m, light ESE am',d:'Sun am 0.5 m with ESE 10 km/h cross-shore. Arvo 0.6 m but NNE 15 onshore. About 1 h 10 drive.',b:['warn','⚠️ Borderline',"Backup. Arvo's a washing machine."],i:['small','🐜 Too small','Tiny lines. Save the petrol.']},
+{n:'Bethells',dr:'55 min',bt:{b:'',i:'Sun 11am to 3pm'},t:{b:'xxxx',i:'xxmg'},r:'West',c:'west',s:'2.1 m, W 25, onshore',u:'1.9 m, WSW 15 pm',d:'Sun am 2.2 m, SSW 10 cross-onshore. Sun arvo eases to 1.9 m, 14 s, WSW 15. Sunday night 1.6 m. About 55 min drive.',b:['big2','❌ Too big','Head high plus. Not today, champ.'],i:['go','✅ Go Sun pm','Only thing out west under 2 m.']},
+{n:'Raglan',dr:'2 h 30',bt:{b:'',i:'Sun 6 to 10am'},t:{b:'xxxx',i:'xxmm'},r:'Ngarunui',c:'west',s:'2.5 m, W 25 to 30',u:'2.3 m, NNE 5 am',d:'Sun am 2.3 m, 13 s, NNE 5 km/h cross-offshore, the cleanest window of the weekend. Arvo 2.1 m, W 10 cross-onshore. About 2 h 30 drive.',b:['big2','❌ Too big','2.5 hours to get smashed. Hard no.'],i:['warn','⏱️ Sun am only','Clean but chunky. Earn the road trip.']},
+{n:"O'Neill Bay",dr:'1 h',bt:{b:'',i:'Sun late morning, maybe'},t:{b:'xxxx',i:'xxmm'},r:'West',c:'west',s:'~2.2 m (via Bethells)',u:'~1.9 m pm (via Bethells)',d:"No forecast of its own, numbers from Bethells next door. The bay's northern corner is usually a bit more sheltered from a SW swell. Short walk over from Bethells.",b:['big2','❌ Too big','Sheltered-ish. Not 2 m sheltered.'],i:['warn','⚠️ Borderline','The hill walk is your warm-up.']},
+{n:'Muriwai',dr:'50 min',bt:{b:'',i:''},t:{b:'xxxx',i:'xxxx'},r:'West',c:'west',s:'2.5 to 3 m, W 25 to 35',u:'2.5 m, glassy am',d:'Sun am 2.5 m, 12 s, SSW 5 km/h glassy. Arvo 2.5 m, SW 10 cross-onshore. About 50 min drive.',b:['big2','❌ Too big','Glassy, gorgeous, 2.5 m. Nope.'],i:['big2','❌ Too big','Glassy at 2.5 m. Tempting. Still no.']},
+{n:'Piha',dr:'55 min',bt:{b:'',i:''},t:{b:'xxxx',i:'xxxx'},r:'West',c:'west',s:'3 m, W 25, onshore',u:'2.5 to 3 m, SSW 10',d:'Sat 3 m and onshore all day. Sun am 3 m, SSW 10; arvo 2.5 m, 14 s, WSW 15. About 55 min drive.',b:['big2','❌ Too big','Leave it to Lion Rock.'],i:['big2','❌ Too big','Pro day. Watch from the café.']},
+{n:'Orewa',dr:'25 min',bt:{b:'',i:''},t:{b:'tttt',i:'tttt'},r:'Hibiscus',c:'shore',s:'0.4 m, W 25 to 35',u:'0.4 m, SE 10',d:'Open-water 0.4 m, 18 s N swell, but the beach is sheltered by the Gulf so expect smaller. About 25 min drive.',b:['small','🐜 Too small','Gulf-sheltered ankle slappers.'],i:['small','🐜 Too small','Café day.']},
+{n:'Red Beach',dr:'25 min',bt:{b:'',i:''},t:{b:'tttt',i:'tttt'},r:'Hibiscus',c:'shore',s:'~0.4 m (via Orewa)',u:'~0.4 m',d:'No forecast of its own, numbers from Orewa next door. About 25 min drive.',b:['small','🐜 Too small','Swim day, not surf day.'],i:['small','🐜 Too small','Bring togs, not a board.']},
+{n:'Takapuna',dr:'10 min',bt:{b:'',i:''},t:{b:'ffff',i:'ffff'},r:'Shore',c:'shore',s:'0.2 m, W 15 to 30',u:'0.2 m, glassy',d:'0.2 m both days. Glassy Sunday morning, for all the good it does. About 10 min drive.',b:['small','🥞 Flat','Flat as a pancake. Bring a book.'],i:['small','🥞 Flat','Paddleboard, maybe.']},
+{n:'Long Bay',dr:'10 min',bt:{b:'',i:''},t:{b:'ffff',i:'ffff'},r:'Shore',c:'shore',s:'~0.2 m',u:'~0.2 m',d:'Forecast page only partly loaded, about 0.2 m, same as Takapuna. About 10 min drive.',b:['small','🥞 Flat','Swim, then a flat white.'],i:['small','🥞 Flat','Flat white, flat sea.']}
+];
+const L={
+b:{e:'🤏',h:'Sunday morning: tiny but doable',p:"Saturday's a write-off, too big out west and blown out up north. Sunday morning the east coast gets a small, clean, long-period swell. Get in early, it goes onshore after lunch.",
+order:['Forestry','Te Arai','Mangawhai Heads','Tāwharanui','Pakiri'],zone:[.5,1.2],zl:'Beginner zone, 0.5 to 1.2 m',
+tiles:[['🌊','0.5 m','Sunday waves, picks'],['💨','Light S, 10 km/h','Till about lunchtime'],['🌡️','~19°C','Water, springsuit OK'],['☀️','5:55am','Sunrise, alarm time']],
+picks:[['🥇','Forestry / Te Arai','Sun, 6 to 10am · North east','0.5 m, 18 s period','Light SSE, 10 km/h (cross-off)','Soft sandy banks, knee high.','🌲 Long pine walk in means fewer witnesses to your wipeouts.'],
+['🥈','Mangawhai Heads','Sun, 6 to 9am · North east','0.5 m, 18 s period','Light S, 10 km/h (cross-shore)','Same swell, onshore by lunch.','🥧 Dawnie first, bakery second. Earn that pie.'],
+['🥉','Tāwharanui','Sun, 6 to 10am · North east','0.5 m, 18 s period','Light S, 10 km/h (cross-off)','Closest of the three.','😴 Shortest drive, so a bit more sleep for the same tiny waves.']],
+safe:'🚩 Surf between the flags at patrolled beaches, and never alone. Caught in a rip? Float, wave, shout. Don\'t fight it.',
+rule:'<b>🐣 Beginner-good means:</b> 🌊 waves about 0.5 to 1.2 m · 💨 wind under ~15 km/h or offshore · ⛔ no weather or surf warnings'},
+i:{e:'🤙',h:'Sunday out west: workable, not epic',p:"Saturday's 2 to 3 m and onshore everywhere, so skip it. Sunday the swell eases and the wind drops off. Bethells slips under 2 m by the arvo, and Raglan is cleanest early if you fancy the drive.",
+order:['Bethells','Raglan',"O'Neill Bay",'Muriwai','Piha'],zone:[1,2],zl:'Intermediate zone, 1 to 2 m',
+tiles:[['🌊','1.9 to 2.3 m','Sunday waves, picks'],['💨','5 to 15 km/h','Lightest early Sunday'],['🌡️','~19°C','Water, springsuit OK'],['☀️','5:55am','Sunrise, alarm time']],
+picks:[['🥇','Bethells (Te Henga)','Sun, 11am to 3pm · West coast','1.9 to 2.2 m, 13 to 14 s','SSW 10 to WSW 15 (cross-on)','Eases under 2 m by the arvo.','🏜️ Dunes, dog walkers and the only sub-2 m waves on the west coast.'],
+['🥈','Raglan, Ngarunui','Sun, 6 to 10am · West coast','2.3 m, 13 s period','NNE 5 km/h (cross-off)','Cleanest window of the weekend, a bit over 2 m.','🚗 Five hours of driving for two hours of surf. Classic Raglan maths.'],
+['🥉',"O'Neill Bay",'Sun, late morning · West coast','~1.9 m (via Bethells)','SSW 10 to WSW 15','No forecast of its own, the corner is usually a touch smaller.','🥾 The walk over the hill from Bethells counts as your warm-up.']],
+safe:'🚩 West coast rips are strong. Surf patrolled beaches, never alone, and pick your exit before you paddle out.',
+rule:'<b>🏄 Intermediate-good means:</b> 🌊 waves about 1 to 2 m · 💨 wind under ~20 km/h or offshore · ⛔ no weather or surf warnings'}};
+const esc=t=>String(t).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const pct=h=>Math.min(h,3.5)/3.5*100;
+let lv='b',coast='all',open=null,showAll=false;
+try{const s=localStorage.getItem('surfLv');if(s==='i'||s==='b')lv=s}catch(e){}
+if(location.hash==='#intermediate')lv='i';if(location.hash==='#beginner')lv='b';
+const $=id=>document.getElementById(id);
+function sorted(){const o=L[lv].order,rank={go:0,warn:1,big2:2,small:3};return B.slice().sort((a,b)=>{const ia=o.indexOf(a.n),ib=o.indexOf(b.n);if(ia>-1||ib>-1)return(ia<0?99:ia)-(ib<0?99:ib);return rank[a[lv][0]]-rank[b[lv][0]]})}
+function render(){
+  const v=L[lv];
+  document.querySelectorAll('.switch button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lv===lv));
+  $('vEmoji').textContent=v.e;$('vHead').textContent=v.h;$('vText').textContent=v.p;
+  $('tiles').innerHTML=v.tiles.map(t=>`<div class="card tile"><span>${t[0]}</span><b>${esc(t[1])}</b><small>${esc(t[2])}</small></div>`).join('');
+  $('picks').innerHTML=v.picks.map(p=>`<div class="card pick"><span class="medal">${p[0]}</span><h4>${esc(p[1])}</h4><div class="time">⏰ ${esc(p[2].split(' · ')[0])}</div><div class="when">📍 ${esc(p[2].split(' · ')[1]||'')}</div><div class="ln">🌊 ${esc(p[3])}</div><div class="ln">💨 ${esc(p[4])}</div><div class="ln">✨ ${esc(p[5])}</div><div class="joke">${esc(p[6])}</div></div>`).join('');
+  const W={g:['s-g','✓ Go'],m:['s-m','Maybe'],x:['s-x','Big'],t:['s-t','Tiny'],f:['s-f','Flat']};
+  const all=sorted(),act=all.filter(x=>/[gm]/.test(x.t[lv])),rest=all.filter(x=>!/[gm]/.test(x.t[lv]));
+  const wl=x=>`<div class="wrow wline"><div class="wname"><b>${esc(x.n)}</b><small>${esc(x.r)} · 🚗 ${esc(x.dr)}</small></div>${[...x.t[lv]].map((c,k)=>`<div class="slot ${W[c][0]}" title="${['Sat morning','Sat arvo','Sun morning','Sun arvo'][k]}: ${W[c][1]}">${W[c][1]}</div>`).join('')}</div>`;
+  $('when').innerHTML=(act.length?act.map(wl).join(''):'<div class="empty">Nothing worth paddling out for at this level this weekend.</div>')+(showAll?rest.map(wl).join(''):'');
+  const mb=$('moreBtn');mb.hidden=!rest.length;mb.setAttribute('aria-expanded',showAll);mb.textContent=showAll?'Hide the no-go beaches':`＋ Show ${rest.length} more beaches with nothing doing`;
+  const list=all.filter(x=>coast==='all'||x.c===coast);
+  $('rows').innerHTML=list.map(x=>{const c=x[lv],bt=x.bt[lv];return `<tr class="row" tabindex="0" data-k="${esc(x.n)}" aria-expanded="${open===x.n}"><td><span class="nm">${esc(x.n)}</span><span class="dr">${esc(x.r)} · 🚗 ${esc(x.dr)}</span></td><td class="bt${bt?'':' none'}">${bt?esc(bt):'Not this weekend'}</td><td><span class="call ${c[0]}">${esc(c[1])}</span></td><td class="chev">▾</td></tr><tr class="more" ${open===x.n?'':'hidden'}><td colspan="4"><p class="mcall"><span class="call ${c[0]}">${esc(c[1])}</span></p><div class="mg"><div><b>🌤️ Sat:</b> ${esc(x.s)}</div><div><b>☀️ Sun:</b> ${esc(x.u)}</div></div><p>ℹ️ ${esc(x.d)}</p><p class="vibe">💬 ${esc(c[2])}</p></td></tr>`}).join('');
+  $('safety').textContent=v.safe;$('rule').innerHTML=v.rule;
+}
+document.querySelector('.switch').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lv=b.dataset.lv;try{localStorage.setItem('surfLv',lv)}catch(err){}try{history.replaceState(null,'',lv==='i'?'#intermediate':'#beginner')}catch(err){}render()});
+document.querySelector('.filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;coast=b.dataset.c;document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+$('moreBtn').addEventListener('click',()=>{showAll=!showAll;render()});
+const tog=tr=>{const k=tr.dataset.k;open=open===k?null:k;render()};
+$('rows').addEventListener('click',e=>{const tr=e.target.closest('tr.row');if(tr)tog(tr)});
+$('rows').addEventListener('keydown',e=>{const tr=e.target.closest('tr.row');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tog(tr);const n=$('rows').querySelector(`tr.row[data-k="${CSS.escape(tr.dataset.k)}"]`);if(n)n.focus()}});
+window.addEventListener('hashchange',()=>{if(location.hash==='#intermediate'){lv='i';render()}else if(location.hash==='#beginner'){lv='b';render()}});
+render();
+}
+</script>
+</body>
+</html>
