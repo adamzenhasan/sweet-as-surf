@@ -90,6 +90,7 @@ tbody tr.row{cursor:pointer}
 tbody tr.row:hover td{background:var(--tint)}
 .nm{font-weight:700}.rg{font-size:12px;color:var(--mute);margin-left:6px}
 .vibe{font-style:italic;color:var(--mute)}
+.cam{font-weight:600;color:var(--teal);text-decoration:none;border-bottom:1.5px dashed currentColor}
 .call{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px;white-space:nowrap}
 .go{background:var(--go);color:var(--goi)}.warn{background:var(--amb);color:var(--ambi)}.big2{background:var(--no);color:var(--noi)}.small{background:var(--gr);color:var(--gri)}
 tr.more td{background:var(--tint);font-size:14px;padding:10px 14px;border-radius:10px}
@@ -190,6 +191,7 @@ tiles:[['🌊','2.2 to 3 m','West coast, Sunday'],['💨','SW 15 km/h','Sunday, 
 picks:[['🤷','Nothing at your level','Sun, 6am to 4pm · Plan B, north east','0.5 to 0.6 m at Tāwharanui or Pakiri','Offshore am, glassy pm','West coast is over 2 m and messy, east coast under 1 m. Borrow a 9 ft plus longboard and go play up north.','🪵 Swallow your pride, borrow a log, cross-step like it is 1965.']],
 safe:'🚩 West coast rips are strong. Surf patrolled beaches between the flags, never alone, and pick your exit before you paddle out.',
 rule:'<b>🏄 Intermediate-good means:</b> 🌊 waves about 1 to 2 m (Orewa 1.5 to 2.5 m) · ⏱️ period over 7 s · 💨 wind under ~20 km/h or offshore, never onshore · ⛔ no warnings'}};
+const CAM={'Orewa':['https://www.surf-forecast.com/breaks/Orewa-Beach/webcams/1931','Live cam: Orewa'],'Red Beach':['https://www.surf-forecast.com/breaks/Orewa-Beach/webcams/1931','Live cam: Orewa, next door'],'Piha':['https://www.surf-forecast.com/breaks/Piha-The-Ditch/webcams/latest','Live cam: Piha'],'Raglan':['https://www.surf-forecast.com/breaks/Ngarunui-Beach/webcams/latest','Live cam: Ngarunui'],'Mangawhai Heads':['https://surf.co.nz/webcams/northland/bream-bay-surf-cam/','Nearest cam: Bream Bay, Ruakākā'],'Te Arai':['https://surf.co.nz/webcams/northland/bream-bay-surf-cam/','Nearest cam: Bream Bay, Ruakākā'],'Forestry':['https://surf.co.nz/webcams/northland/bream-bay-surf-cam/','Nearest cam: Bream Bay, Ruakākā']};
 const esc=t=>String(t).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const pct=h=>Math.min(h,3.5)/3.5*100;
 let lv='b',coast='all',open=null,showAll=false;
@@ -209,7 +211,7 @@ function render(){
   $('when').innerHTML=(act.length?act.map(wl).join(''):'<div class="empty">Nothing worth paddling out for at this level this weekend.</div>')+(showAll?rest.map(wl).join(''):'');
   const mb=$('moreBtn');mb.hidden=!rest.length;mb.setAttribute('aria-expanded',showAll);mb.textContent=showAll?'Hide the no-go beaches':`＋ Show ${rest.length} more beaches with nothing doing`;
   const list=all.filter(x=>coast==='all'||x.c===coast);
-  $('rows').innerHTML=list.map(x=>{const c=x[lv],bt=x.bt[lv];return `<tr class="row" tabindex="0" data-k="${esc(x.n)}" aria-expanded="${open===x.n}"><td><span class="nm">${esc(x.n)}</span><span class="dr">${esc(x.r)} · 🚗 ${esc(x.dr)}</span></td><td class="bt${bt?'':' none'}">${bt?esc(bt):'Not this weekend'}</td><td><span class="call ${c[0]}">${esc(c[1])}</span></td><td class="chev">▾</td></tr><tr class="more" ${open===x.n?'':'hidden'}><td colspan="4"><p class="mcall"><span class="call ${c[0]}">${esc(c[1])}</span></p><div class="mg"><div><b>🌤️ Sat:</b> ${esc(x.s)}</div><div><b>☀️ Sun:</b> ${esc(x.u)}</div></div><p>ℹ️ ${esc(x.d)}</p><p class="vibe">💬 ${esc(c[2])}</p></td></tr>`}).join('');
+  $('rows').innerHTML=list.map(x=>{const c=x[lv],bt=x.bt[lv];return `<tr class="row" tabindex="0" data-k="${esc(x.n)}" aria-expanded="${open===x.n}"><td><span class="nm">${esc(x.n)}</span><span class="dr">${esc(x.r)} · 🚗 ${esc(x.dr)}</span></td><td class="bt${bt?'':' none'}">${bt?esc(bt):'Not this weekend'}</td><td><span class="call ${c[0]}">${esc(c[1])}</span></td><td class="chev">▾</td></tr><tr class="more" ${open===x.n?'':'hidden'}><td colspan="4"><p class="mcall"><span class="call ${c[0]}">${esc(c[1])}</span></p><div class="mg"><div><b>🌤️ Sat:</b> ${esc(x.s)}</div><div><b>☀️ Sun:</b> ${esc(x.u)}</div></div><p>ℹ️ ${esc(x.d)}</p>${CAM[x.n]?`<p>📹 <a class="cam" href="${CAM[x.n][0]}" target="_blank" rel="noopener">${esc(CAM[x.n][1])}</a></p>`:''}<p class="vibe">💬 ${esc(c[2])}</p></td></tr>`}).join('');
   $('safety').textContent=v.safe;$('rule').innerHTML=v.rule;
 }
 document.querySelector('.switch').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lv=b.dataset.lv;try{localStorage.setItem('surfLv',lv)}catch(err){}try{history.replaceState(null,'',lv==='i'?'#intermediate':'#beginner')}catch(err){}render()});
