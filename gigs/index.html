@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><title>Cheap As Gigs</title>
+<meta name="claude:search" content="A gig guide for small, cheap live music in and around Auckland, all $30 or less before booking fees. Turn the price knob on a guitar amp, filter by sound, star gigs, listen on Spotify or add them to a calendar. Red gig-poster look with ticket-stub listings. Also: budget concert finder, local band listings.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd3d6,#210b0d);--ink:light-dark(#1b0c0c,#ffe9e6);--card:light-dark(#fff,#38161a);--soft:light-dark(#6a3b3d,#e0a9a8);--red:#e5341f;--line:light-dark(#1b0c0c,#7c3b3f);--pick:light-dark(#ffe14d,#ffe14d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,Arial,sans-serif;overflow-x:clip}
+h1,h2,.day b,.price{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.08}
+.in{max-width:1080px;margin:auto;padding:0 max(16px,4vw)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #2b6fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--red);color:#fff;padding:26px 0 30px}
+header .in{display:grid;gap:20px}
+h1{font-size:clamp(46px,12vw,84px);margin:0}
+header p{margin:8px 0 0;font-weight:600;max-width:34ch}
+.amp{background:#1a1111;border-radius:14px;padding:12px;box-shadow:0 10px 0 #a51f10}
+.panel{background:#f1dfc4;color:#1b0c0c;border-radius:6px;padding:12px 14px;display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center}
+#knob{transition:transform .2s}
+.panel label{font-weight:800;display:block}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:#e5341f;display:block}
+.marks{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.cloth{margin-top:10px;border-radius:6px;padding:20px 14px;text-align:center;background:repeating-linear-gradient(45deg,#3a2a27 0 3px,#2b1e1c 3px 6px)}
+.cloth output{display:inline-block;background:#1a1111;padding:6px 16px;border-radius:4px;font:400 26px/1.25 Anton,Impact,sans-serif}
+@media(min-width:760px){header .in{grid-template-columns:1fr 1.1fr;align-items:center}}
+</style>
+<header><div class="in"><div><h1>Cheap As Gigs</h1><p>Small rooms and local bands around Auckland, $30 or less.</p></div>
+<div class="amp"><div class="panel"><svg viewBox="0 0 84 84" aria-hidden="true"><g stroke="#1b0c0c" stroke-width="3"><path d="M14 70l6-6M4 42h8M42 4v8M80 42h-8M70 70l-6-6"/></g><circle cx="42" cy="44" r="27" fill="#0d0808"/><g id="knob" style="transform-origin:42px 42px"><circle cx="42" cy="42" r="26" fill="#2c1f1e"/><circle cx="42" cy="42" r="18" fill="#443230"/><path d="M42 18v15" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g></svg>
+<div><label for="cap">Max ticket price</label><input id="cap" type="range" min="0" max="30" step="10" value="30"><div class="marks" aria-hidden="true"><span>Free</span><span>$10</span><span>$20</span><span>$30</span></div></div></div>
+<div class="cloth"><output id="count" for="cap">Loading gigs</output></div></div></div></header>
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:20px 0 6px}
+button{font:600 16px Archivo,Arial,sans-serif;color:inherit;background:none;border:2px solid var(--line);border-radius:99px;min-height:44px;padding:0 16px;cursor:pointer}
+button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+#list{display:grid;gap:14px;padding:12px 0 36px}
+.gig{background:var(--card);display:grid;grid-template-columns:78px minmax(0,1fr);border-radius:8px}
+.day{background:var(--ink);color:var(--bg);border-radius:8px 0 0 8px;border-right:3px dashed var(--bg);padding:14px 6px;text-align:center;font-weight:600;font-size:15px}
+.day b{display:block;font-size:38px}
+.info{padding:14px 16px}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.gig h2{font-size:25px;margin:0}
+.price{flex:none;font-size:25px;white-space:nowrap;color:light-dark(#c42511,#ff8d7c)}
+.info p{margin:6px 0 0}.meta{color:var(--soft);font-weight:600}
+.pick{background:var(--pick);color:#1b0c0c;padding:6px 10px;border-radius:4px;font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-top:6px}
+.acts a{color:inherit;font-weight:800;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:4px}
+.acts button{padding:0 11px}
+.none{background:var(--card);padding:24px;border-radius:8px}
+@media(min-width:760px){#list{grid-template-columns:1fr 1fr;align-items:stretch}}
+</style>
+<main class="in"><div class="chips" id="chips" role="group" aria-label="Filter gigs"></div><div id="list"></div></main>
+<style>
+footer{background:var(--red);color:#fff;padding:28px 0 36px}
+footer h2{font-size:32px;margin:0 0 8px}footer p{max-width:66ch;margin:0 0 14px}footer a{color:#fff;font-weight:800}
+</style>
+<footer><div class="in"><h2>Free most Thursdays</h2><p>Jam night at Dead Witch, upstairs at Ding Dong Lounge, 26 Wyndham St. Free to watch, free to get up and play. Check it's on over the holidays before heading in.</p>
+<p>Listings checked 31 December 2026 on <a href="https://www.undertheradar.co.nz/utr/gigRegion/Auckland/local">Undertheradar</a>, <a href="https://95bfm.com/guides/entertainment-guide">95bFM</a> and Moshtix. Prices are a guide and booking fees may be extra, so check before you go. Most gigs are R18. Made in The Shed.</p></div></footer>
+<script>{
+const U='https://www.undertheradar.co.nz/gig/',B='https://95bfm.com/guides/entertainment-guide';
+// id, date, start, act, venue, max price, price label, sounds, note, ticket or info link, link label, pick reason, Spotify search ('' = none)
+const G=[
+['marlins','2027-01-04','20:00',"Marlin's Dreaming",'Whammy Bar, K Road',28,'$28',['Rock'],'Dunedin indie with dreamy guitars.','https://www.iticket.co.nz/events/2027/jan/marlins-dreaming','Tickets','If you like Spoon, Television or Death Cab for Cutie.',"Marlin's Dreaming"],
+['labretta','2027-01-07','20:00','Labretta Suede & The Motel 6','The Mothership',30,'$30 + fee',['Rock'],'Rowdy rock and blues.','https://www.undertheradar.co.nz/ticket/36341/Labretta-Suede-And-The-Motel-6.utr','Tickets','','Labretta Suede and the Motel 6'],
+['truento','2027-01-08','20:00','Christoph El Truento & Mikey Majestic','Public Bar at Whammy, K Road',10,'$10',['Dance','Jazz and dub'],'Vinyl DJs from 9pm. Door sales only.',U+'106315/Christoph-El-Truento-And-Mikey-Majestic.utr','Gig info','','Christoph El Truento'],
+['parkrd','2027-01-09','20:00','Park Rd','Whammy Bar, K Road',22,'$22',['Rock'],'With Macey and Greyhound. Tickets through iTicket.',U+'106314/Pard-Rd.utr','Gig info','','Park Rd'],
+['newnoise','2027-01-12','18:00','New Noise Open Mic','Public Bar at Whammy, K Road',0,'Free',['Open mic'],'Sign-ups from 6.30pm.',U+'106091/New-Noise-Open-Mic.utr','Gig info','',''],
+['dickmove','2027-01-14','19:00','Dick Move','Whammy Bar, K Road',0,'Free',['Punk'],'Auckland punk. Check entry details before you go.',U+'106173/Dick-Move-Summer-Tour-2027.utr','Gig info','If you like Iceage. Foo Fighters support band, listed as free.','Dick Move'],
+['cthulus','2027-01-16','20:00','The Cthulus & Grey Lynn String Band','605 Morningside',15,'$15 + fee',['Punk','Rock','Folk'],'Bands from 9pm, garage rock vinyl between sets.','https://www.undertheradar.co.nz/ticket/36692/The-Cthulus-And-The-Grey-Lynn-String-Band.utr','Tickets','If you like Junior Kimbrough. Blues and garage rock on the decks between bands.','The Cthulus'],
+['womb','2027-01-16','19:30','Otracami & Womb','Unitarian Church',25,'$25',['Folk'],'New York songwriter with a local dream pop trio.',U+'106119/Otracami-NYC-and-Womb.utr','Gig info','If you like This Is The Kit. Quiet folk and dream pop in a church.','Otracami'],
+['wraz','2027-01-16','22:00','Wraz & Hypho','Neck of the Woods, K Road',30,'$30 + fee',['Dance'],'Late one, electronic.','https://www.undertheradar.co.nz/ticket/36135/Broad-Spectrum-Music-Presents-Wraz-And-Hypho.utr','Tickets','','Hypho'],
+['daunt','2027-01-20','20:00','Tony Daunt','The Clare Inn',0,'Free',['Pub gig'],'With Wandering Penny and Byon Kay.',B,'Gig info','','Tony Daunt'],
+['mystical','2027-01-21','15:00',"Mystical Creatures","Charley Farley's, Onetangi, Waiheke",0,'Free',['Pub gig'],'Afternoon set, 3 to 6pm, with Josh Capamagian and Chris Dent.',B,'Gig info','','Mystical Creatures'],
+['blush','2027-01-21','19:30','Blush Money','Whammy Bar, K Road',10,'$10',['Rock'],'With Late to Chelsea and Slow Rage. Music from 8pm.',U+'105863/Blush-Money.utr','Gig info','','Blush Money'],
+['estere','2027-01-23','20:00','Estère','Neck of the Woods, K Road',30,'$30',['Dance'],'Album release show. Electronic, soul and afrobeat.','https://www.esteremusic.co/','Tickets','','Estère'],
+['pdigsss','2027-01-23','20:00','PDigsss, Kaiviti & Caru','Public Bar at Whammy, K Road',29,'$29',['Dance','Jazz and dub'],'DJ night: drum and bass, jungle, garage and dub.','https://www.iticket.co.nz/events/2027/jan/pdigsss-dj-set','Tickets','If you like Logistics or High Contrast. Drum and bass and jungle.','PDigsss'],
+['secret','2027-01-30','22:00','Secret Level Dance Party','Whammy Bar, K Road',20,'$10 to $20',['Dance','Jazz and dub'],'$10 before 11pm, $20 after. Door sales only.',U+'106349/Secret-Level-Dance-Party.utr','Gig info','',''],
+['getnout','2027-02-07','18:30',"Get'n' Out There",'Big Fan, Morningside',20,'About $20',['Local bands'],'Incipit, Halsey Drive and The Kardiaque Procedure. Moshtix shows AU$18.02.','https://www.bigfan.co.nz/','Venue','','Halsey Drive'],
+['blackman','2027-02-11','18:30','Timothy Blackman','The Apartment',20,'$20',['Folk'],'Album release with Tessa de Lyon. Music from 7pm.','https://events.humanitix.com/timothy-blackman-between-the-islands-auckland','Tickets','','Timothy Blackman'],
+['jazmine','2027-02-12','19:30','Jazmine Mary','Pitt Street Methodist Church',30,'$30',['Folk'],'Album release with full band. Moon Goose support.','https://gather.rsvp/72rmks2','Tickets','If you like This Is The Kit or Richard Dawson.','Jazmine Mary'],
+['parked','2027-02-13','20:00','Double Parked & Poolhouse','Double Whammy, K Road',10,'$10',['Rock'],'A cheap Saturday night of rock.',U+'106261/Double-Parked-w-Poolhouse.utr','Gig info','','Double Parked']];
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let S={cap:30,f:'All',star:[]};try{S={...S,...JSON.parse(localStorage.getItem('cheapasgigs')||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem('cheapasgigs',JSON.stringify(S))}catch(e){}};
+const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Pacific/Auckland',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const live=G.filter(g=>g[1]>=today).sort((a,b)=>(a[1]+a[2]).localeCompare(b[1]+b[2]));
+const F=['All','Top picks','Starred','Rock','Punk','Dance','Jazz and dub','Folk'];
+const part=(d,o)=>new Date(d+'T00:00Z').toLocaleDateString('en-NZ',{timeZone:'UTC',...o});
+const time=t=>{const[h,m]=t.split(':');return(h%12||12)+(m=='00'?'':'.'+m)+(h<12?'am':'pm')};
+const cal=g=>{const s=new Date(g[1]+'T'+g[2]+'Z'),e=new Date(+s+3*36e5),f=d=>d.toISOString().slice(0,19).replace(/[-:]/g,'');
+return'https://calendar.google.com/calendar/render?action=TEMPLATE&ctz=Pacific/Auckland&dates='+f(s)+'/'+f(e)+'&text='+encodeURIComponent(g[3])+'&location='+encodeURIComponent(g[4]+', Auckland')+'&details='+encodeURIComponent(g[6]+'. '+g[9])};
+function draw(){
+ const r=live.filter(g=>g[5]<=S.cap&&(S.f=='All'||(S.f=='Top picks'?g[11]:S.f=='Starred'?S.star.includes(g[0]):g[7].includes(S.f))));
+ $('cap').value=S.cap;$('cap').setAttribute('aria-valuetext',S.cap?'$'+S.cap:'Free');$('knob').style.transform=`rotate(${-135+S.cap*9}deg)`;
+ $('count').textContent=r.length+(r.length==1?' gig':' gigs')+(S.cap?' for $'+S.cap+' or less':' for free');
+ $('chips').innerHTML=F.map(f=>`<button data-f="${f}" aria-pressed="${f==S.f}">${f}</button>`).join('');
+ $('list').innerHTML=r.map(g=>{const on=S.star.includes(g[0]);return`<article class="gig"><div class="day">${part(g[1],{weekday:'short'})}<b>${+g[1].slice(8)}</b>${part(g[1],{month:'short'})}</div><div class="info"><div class="top"><h2>${esc(g[3])}</h2><span class="price">${g[6]}</span></div><p class="meta">${time(g[2])}, ${esc(g[4])}. ${g[7].join(', ')}.</p>${g[11]?`<p class="pick">Pick: ${esc(g[11])}</p>`:''}<p>${esc(g[8])}</p><div class="acts"><button data-s="${g[0]}" aria-pressed="${on}" aria-label="Star ${esc(g[3])}">${on?'Starred':'Star'}</button><a href="${esc(g[9])}" target="_blank" rel="noopener">${g[10]}</a>${g[12]?`<a href="https://open.spotify.com/search/${encodeURIComponent(g[12])}" target="_blank" rel="noopener">Spotify</a>`:''}<a href="${esc(cal(g))}" target="_blank" rel="noopener">Calendar</a></div></div></article>`}).join('')||`<p class="none">${live.length?'Nothing matches. Turn the price up or tap All.':'These listings have all been and gone. Time for a refresh.'}</p>`;
+}
+$('cap').addEventListener('input',e=>{S.cap=+e.target.value;save();draw()});
+$('chips').addEventListener('click',e=>{const f=e.target.dataset.f;if(f){S.f=f;save();draw();document.querySelector(`[data-f="${f}"]`).focus()}});
+$('list').addEventListener('click',e=>{const s=e.target.dataset.s;if(s){S.star=S.star.includes(s)?S.star.filter(x=>x!=s):[...S.star,s];save();draw();document.querySelector(`[data-s="${s}"]`)?.focus()}});
+draw();
+}</script></body></html>
